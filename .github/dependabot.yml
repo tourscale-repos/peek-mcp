@@ -1,6 +1,6 @@
 # Weekly (Monday) Dependabot updates. Patch and minor updates are grouped into one PR
-# per ecosystem and auto-merged by .github/workflows/dependabot-automerge.yml once
-# required checks pass. Majors stay as separate PRs for review.
+# per ecosystem. Each PR requires manual review and merging.
+# Majors stay as separate PRs for review.
 version: 2
 updates:
 - package-ecosystem: pip
