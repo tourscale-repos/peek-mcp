@@ -25,19 +25,22 @@ agent → ts-peek-mcp (this) → ts-peek-app (broker, has secrets) → Peek Pro 
 
 ## Deployment
 
-Deploys from GitHub: the server builds from a checkout of `main`, per the
+Deploys from GitHub: the server builds from its checkout of `main`, per the
 [deployment policy](https://github.com/tourscale-repos/tourscale-engineering-policies/blob/main/deployment.md).
 Never copy code to the server or build images on your machine.
 
-It runs as service `ts-peek-mcp` inside the shared `/opt/tourscale` stack. The
-server has no checkout of this repo yet, so there is no approved deploy command
-until one is set up (policy: *Setting up a new Hetzner app*). Once it exists
-(`<checkout>` below) and the service builds from it, a deploy pulls it and
-rebuilds only this service:
+The checkout is `/opt/tourscale/peek-mcp` (cloned 10 Dec 2026 with the read-only deploy key
+`/root/.ssh/id_ed25519_peek-mcp`, remote `git@github.com-peek-mcp:tourscale-repos/peek-mcp.git`).
+Its `.env` is untracked and stays in place. The compose service uses a prebuilt image
+(`ts-peek-mcp:latest`, no `build:` entry), so a deploy pulls, builds the image from the
+checkout, then recreates only this service in the shared `tourscale` project:
 
 ```sh
-ssh -t hetzner 'sudo -i sh -c "git -C <checkout> pull --ff-only && cd /opt/tourscale && docker compose -p tourscale -f docker-compose.services.yml up -d --build --no-deps ts-peek-mcp"'
+ssh -t hetzner 'sudo -i sh -c "git -C /opt/tourscale/peek-mcp pull --ff-only && docker build --pull -t ts-peek-mcp:latest /opt/tourscale/peek-mcp && cd /opt/tourscale && docker compose -p tourscale -f docker-compose.services.yml up -d --no-deps ts-peek-mcp"'
 ```
+
+Rollback: before a deploy, `docker tag ts-peek-mcp:latest ts-peek-mcp:rollback-<date>`; to roll
+back, tag that image `ts-peek-mcp:latest` again and rerun the `up -d --no-deps` step.
 
 - Compose: service in the `tourscale` project, defined in `/opt/tourscale/docker-compose.services.yml` on the Hetzner host
 - Container: `ts-peek-mcp` on `tourscale-net`
